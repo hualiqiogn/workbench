@@ -80,6 +80,7 @@ window.__PJ = (window.__PJ || []).concat([
 /* ===================== RAG 项目 ===================== */
 {
   group: "RAG 项目",
+  star: true,
   title: "请介绍一下你的 RAG 项目",
   blocks: [
     { label: "① 宏观", text: "这是一套面向企业内部制度的 RAG 智能问答平台，他把散落的制度文档变成用自然语言就能直接提问的入口。" },
@@ -90,6 +91,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "亮点 1 · 索引管线：多实例下不用分布式锁，怎么防重复处理",
   blocks: [
     { label: "📝 简历原句", text: "文档处理是长耗时任务，用六态状态机记录每步进度；以「update 时校验上一状态」的条件更新抢占任务，多实例部署下同一文档只被处理一次，不引入额外的分布式锁组件。" },
@@ -101,6 +103,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "亮点 2 · 召回准确率：三级降级与「查改写、答原句」",
   blocks: [
     { label: "📝 简历原句", text: "意图分流放在最前，规则层先挡掉闲聊与超范围提问；命中指代才触发问题改写，检索用改写句、生成用原句；召回为空时先放宽阈值、再用原句重试，最后才返回兜底话术。" },
@@ -112,6 +115,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "难点 · 大模型调用成本怎么算清楚",
   blocks: [
     { label: "总", text: "在这套 RAG 项目里，我觉得最难的不是召回算法，而是怎么把大模型的调用成本算清楚。难在三点。" },
@@ -177,6 +181,7 @@ window.__PJ = (window.__PJ || []).concat([
 /* ===================== RAG 技术问答（新增 4 条） ===================== */
 {
   group: "RAG 项目",
+  star: true,
   title: "你是如何进行文档分块的？",
   blocks: [
     { label: "参考话术", text: "我的分块策略是：优先按语义分块，语义切不动再按固定大小去切。因为合理的分块能提高召回质量，所以分块时首先考虑语义分块。\n针对 Word、PDF、Markdown 这类有明确标题和段落的文档，我会先按标题和段落切分；如果切出来的块太大，就递归往下拆；如果块太小，就和相邻块合并。\n针对没有明确标题或段落的文档，直接按固定大小切分。\n当然无论用哪种切法，相邻两块之间都会保留一部分重叠，防止语义被切断。\n以上就是我在实际开发中对分块的处理方式。" }
@@ -185,6 +190,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "你是如何确定不产生幻觉的？",
   blocks: [
     { label: "参考话术", text: "避免产生幻觉，最主要的环节是答案评审。\n我的答案评审分两级处理。第一级是用程序逻辑判断答案中的引用是否真实有效，这部分不需要调用模型，程序逻辑就能解决；第二级是用另一个模型针对答案和所有引用进行评判，主要判断生成的答案是否来自引用。任意一级评审未通过，就返回重新生成。\n当然，我认为减少幻觉应该从全链路的多个部分进行设计和考虑。首先，分块要合理，尽量确保每个分块语义集中、完整；接下来是文档召回，相关参数需要通过评测集反复测试，调到适合当前知识库的值，比如 topK 和检索相似度阈值这两个参数；召回之后的重排和融合也非常必要，避免核心分块因排序靠后被截断；最后一步才是答案评审。\n以上就是我在实际开发中对防止幻觉的一些考虑。" }
@@ -193,6 +199,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "你的 RAG 项目中都用到了哪些模型",
   blocks: [
     { label: "参考话术", text: "我的 RAG 项目按场景配置了这几个模型：\n问答场景：主要使用 qwen-plus、qwen-max 和 deepseek，问答过程中按优先级顺序调用和降级。\n意图识别：用的是 tongyi-intent-detect-v3，也是千问的一个模型，比问答模型便宜一些。\n问题改写：和意图识别用同一个模型。\n向量模型：配置了两个，分别是阿里的 text-embedding-v4，以及一个本地通过 Ollama 跑的小模型 bge-m3。向量模型不能随意切换，所以虽然配置了多个，实际只用一个。\n重排场景：使用 qwen3-rerank。\n答案评审：配置的也是 qwen3 系列。\n其中，除向量模型不能降级外，其余模型都可以配置多个，按排序进行降级和兜底。" }
@@ -201,6 +208,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "文档中的图片是怎么处理的？",
   blocks: [
     { label: "参考话术", text: "针对文档中的图片，要先判断有没有价值，一些 logo 或装饰性图片不需要处理。\n我的图片处理过程大概分几步：\n第一步，解析文档时，把图片连同页码、位置和周边文字一起抽出来。\n第二步，过滤低价值图片，过滤掉 logo、装饰图、小图标这类图片，减少噪声。\n第三步，对剩下的图片分类处理：扫描件、截图这类含文字的图片，走 OCR，把文字插回原文对应位置；柱状图、流程图、示意图这类需要理解语义的图片，用多模态模型生成文字描述，表格优先转成 Markdown；如果图片本身有独立检索价值，就再用多模态向量模型建一路图片索引，和原文本块用 doc_id / chunk_id 关联。\n第四步，入库：OCR 文本和图片描述都当作普通文本块，用 text-embedding-v4 入库，元数据里保留图片路径、页码和框坐标。\n第五步，召回时：文本侧用 qwen3-rerank；需要真正看图时用 qwen3-vl-rerank，或者把原图附给 qwen-vl-max 做生成和核对，最后评审时标明答案是依据原文还是图片描述。" }
@@ -234,6 +242,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "项目最大的亮点是什么",
   blocks: [
     { label: "总", text: "我一般讲三个。" },
@@ -269,6 +278,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "RAG 的完整流程是什么样的",
   blocks: [
     { label: "总", text: "整个流程是两段式——离线建库、在线问答，中间靠\"同一个 embedding 模型\"对齐。" },
@@ -280,6 +290,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "入库和查询必须用同一个 embedding 模型吗",
   blocks: [
     { label: "总", text: "必须。" },
@@ -290,6 +301,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "什么是 Embedding，原理能讲一下吗",
   blocks: [
     { label: "总", text: "把文本映射成高维稠密向量，让\"语义相近\"变成\"向量距离相近\"。" },
@@ -324,6 +336,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "召回率低怎么办",
   blocks: [
     { label: "总", text: "召回率是整条链路决定的，我按入库、查询、检索、重排四层说，并给性价比顺序。" },
@@ -337,6 +350,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "阈值为什么是 0.35",
   blocks: [
     { label: "总", text: "这是实测标定出来的，不是拍脑袋。" },
@@ -349,6 +363,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "会涉及意图识别吗",
   blocks: [
     { label: "总", text: "涉及，我把它放在检索之前当路由层——它不负责答对，只负责把问题送到对的路上。" },
@@ -359,6 +374,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "意图分流是怎么实现的，模型判断错了怎么办",
   blocks: [
     { label: "总", text: "规则优先、模型兜底——能用词表和模式命中的直接判，判不准才调模型分类，还不行兜底到知识问答。" },
@@ -368,6 +384,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "问题改写怎么做",
   blocks: [
     { label: "触发", text: "有多轮历史、且问题里带指代词才触发，比如\"它\"\"这个\"\"第 X 条\"。" },
@@ -378,6 +395,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "检索具体是怎么做的",
   blocks: [
     { label: "总", text: "多级流水线。" },
@@ -401,6 +419,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "降级和重试是一回事吗",
   blocks: [
     { label: "总", text: "不是，这俩我特意区分。" },
@@ -412,6 +431,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "检索结果怎么拼进 Prompt，引用怎么对齐",
   blocks: [
     { label: "拼上下文", text: "把命中片段按编号 [1][2][3] 列进上下文，Prompt 要求模型回答时用这些编号标注来源。" },
@@ -422,6 +442,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "空命中怎么处理",
   blocks: [
     { label: "总", text: "直接短路——不调大模型，返回预设的\"没找到相关内容\"话术。" },
@@ -444,6 +465,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "流式输出下怎么降级",
   blocks: [
     { label: "总", text: "这是我认为最棘手的一个点。" },
@@ -456,6 +478,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "答案审核怎么做",
   blocks: [
     { label: "总", text: "生成后做审核，检查答案是否超出给定片段、是否忠实于引用。" },
@@ -478,6 +501,7 @@ window.__PJ = (window.__PJ || []).concat([
 /* ===== RAG 口语稿（批量新增 15 条） ===== */
 {
   group: "RAG 项目",
+  star: true,
   title: "消息这块表是怎么设计的",
   blocks: [
     { label: "总", text: "三张表：会话、消息、反馈。" },
@@ -490,6 +514,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "为什么用 UUID 的 session_id，不用自增 id",
   blocks: [
     { label: "总", text: "这是防越权访问。" },
@@ -501,6 +526,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "message_count 为什么要冗余存",
   blocks: [
     { label: "总", text: "列表页要显示每条会话多少条消息，如果每次都去消息表 count 一遍，N 条会话就是 N 次 count。" },
@@ -511,6 +537,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "会话列表按什么排序",
   blocks: [
     { label: "总", text: "按 last_message_time 倒序。" },
@@ -522,6 +549,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "retrieved_chunks 存的是什么，为什么不存正文",
   blocks: [
     { label: "存什么", text: "命中块的 ID 数组，比如 [101,205,309]，是 JSON 列。" },
@@ -532,6 +560,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "字段名叫 msg_role，不叫 role 是为什么",
   blocks: [
     { label: "总", text: "因为 role 是 MySQL 8 的保留字，直接用得在每条 SQL 里写反引号，漏一处就是语法错误。" },
@@ -541,6 +570,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "一条消息什么时候落库",
   blocks: [
     { label: "用户消息", text: "在 prepareContext 里先落库——即使后面分类、生成失败，用户的提问也不能丢。" },
@@ -552,6 +582,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "澄清和兜底的话术也落库吗",
   blocks: [
     { label: "总", text: "落。" },
@@ -562,6 +593,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "消息表里还存了哪些额外信息",
   blocks: [
     { label: "总", text: "除了正文和 token，还存 intent、rewritten_query、audit_status 和 audit_reason。" },
@@ -572,6 +604,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "多轮对话历史怎么带进 Prompt",
   blocks: [
     { label: "总", text: "按最近 N 轮取，rag.chat.history-rounds 默认 5 轮，代码里取 historyRounds * 2 条——因为一轮是一问一答两条消息。" },
@@ -582,6 +615,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "历史消息怎么回显，引用怎么补原文",
   blocks: [
     { label: "总", text: "列表接口先分页查出消息，然后遍历收集所有 retrieved_chunks 里的块 ID，去重后一次 in 查询回 PG 取原文——不是每条消息查一次，不然 N+1 查询性能会炸。" },
@@ -592,6 +626,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "删除会话是物理删除吗",
   blocks: [
     { label: "总", text: "逻辑删除，deleted 置 1，消息记录保留，历史可追溯。" },
@@ -602,6 +637,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "点赞点踩怎么存的，能改吗",
   blocks: [
     { label: "一人一条", text: "chat_feedback 表有唯一键 uk_msg_user（message_id + user_id），保证一人一条。用户改主意就 update 已有记录，不插新的。" },
@@ -612,6 +648,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "标题是怎么来的",
   blocks: [
     { label: "默认", text: "新建会话默认标题\"新会话\"。" },
@@ -622,6 +659,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "消息存储的坑，你踩过哪个",
   blocks: [
     { label: "坑一 · retrieved_chunks 判空", text: "这是 JSON 列，一开始用 ='[]' 判断，JSON 格式有点空格差异就匹配不上，后来改成 ifnull(json_length(...),0)=0。" },
@@ -632,6 +670,7 @@ window.__PJ = (window.__PJ || []).concat([
 /* ===== RAG 口语稿（批量新增 22 条） ===== */
 {
   group: "RAG 项目",
+  star: true,
   title: "离线索引管线具体几步",
   blocks: [
     { label: "总", text: "五步，任何一步失败落到对应状态，可重试。" },
@@ -645,6 +684,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "claimed 标志是干什么的",
   blocks: [
     { label: "总", text: "这是最关键的一步，它把两件事分开：\"我有没有拿到执行权\"和\"我跑得顺不顺利\"。" },
@@ -656,6 +696,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "秒传是怎么做的",
   blocks: [
     { label: "总", text: "上传时算 MD5，命中同库已有文件就直接秒传。" },
@@ -666,11 +707,27 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "向量和文本怎么保证一致",
   blocks: [
     { label: "总", text: "落库放在一个事务里——先清旧块再写新块，最后回写知识库的篇数和块数。" },
     { label: "校验", text: "向量数量在写入前和块数做严格校验，数量对不上就整批失败、不进库。" },
     { label: "收一句", text: "绝不能出现\"内容 A 配向量 B\"这种不报错的脏数据。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  star: true,
+  star: true,
+  title: "文件是怎么压缩的",
+  blocks: [
+    { label: "总一句", text: "我们项目里说的『压缩』，不是把文件 zip 一遍，而是从三个地方省空间：上传去重、只存该存的、引用只存指针。" },
+    { label: "① 上传去重（秒传）", text: "上传时先算 MD5，命中同库已有文件就直接秒传，不重复解析、不重复入库。对象存储 key 用 kb{知识库id}/日期/{md5}.{扩展名}，MD5 当文件名天然去重，同一份文件全库只存一份。" },
+    { label: "② 只存该存的", text: "MinIO 里留一份原始文件，检索侧只存解析后的纯文本——用 Tika 按类型解析成文本，清洗掉页眉页脚、重复空行和乱码；图片类先判断价值，logo、装饰图直接过滤，扫描件走 OCR 把文字插回原文，流程图这类用多模态生成文字描述当文本入库。进入向量库的始终是文本，不是二进制原件。" },
+    { label: "③ 分块也控制体积", text: "分块按 token 不按字符，语义递归切、块之间留 10% 重叠，块大小卡在模型上下文窗口内——既不浪费 token，也避免超窗口被截断。" },
+    { label: "④ 引用只存指针", text: "消息表里的 retrieved_chunks 只存命中块的 ID 数组，不存块正文。一条回答命中 5 块、每块 500 字就是 2500 字冗余，存 ID 只占几个字节；历史回显时拿这些 ID 回 PG 一次批量补齐原文。" },
+    { label: "收一句", text: "所以压缩思路是：同一文件不存第二份、原件之外只存文本、引用只存 ID——省的是存储和传输，换回来的是检索快、对账清楚。" }
   ],
   note: ""
 },
@@ -685,6 +742,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "模型是怎么管理的，为什么不写死在配置里",
   blocks: [
     { label: "总", text: "存在 ai_model 表里，场景和模型绑定，走工厂创建、路由选择、网关降级。" },
@@ -695,6 +753,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "降级链怎么工作的",
   blocks: [
     { label: "总", text: "Router 先按场景拿到候选模型列表，Gateway 按顺序调用，当前一个失败就换下一个。" },
@@ -705,6 +764,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "配额怎么控制",
   blocks: [
     { label: "总", text: "用 Redis 的 INCRBY 做实时计数，每次调用前判断今天还有没有额度，账本表异步对齐。" },
@@ -801,6 +861,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "踩过最印象深的一个坑",
   blocks: [
     { label: "总", text: "阈值 0.65 那个。" },
@@ -812,6 +873,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "如果重新做，你会改进什么",
   blocks: [
     { label: "一 · 评测前置", text: "把评测体系前置——一开始就用标注集测 Recall@K 和忠实度，不要等出了问题才标定阈值。" },
@@ -822,6 +884,7 @@ window.__PJ = (window.__PJ || []).concat([
 },
 {
   group: "RAG 项目",
+  star: true,
   title: "这个项目你觉得哪里还不够",
   blocks: [
     { label: "总", text: "实话说，有三处没做。" },
