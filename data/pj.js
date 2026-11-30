@@ -207,6 +207,673 @@ window.__PJ = (window.__PJ || []).concat([
   ],
   note: ""
 },
+/* ===== RAG 口语稿（批量新增 24 条） ===== */
+{
+  group: "RAG 项目",
+  title: "项目分哪些模块，各自干什么",
+  blocks: [
+    { label: "总", text: "五个后端服务加一个前端，一服务一库。" },
+    { label: "rag-gateway · 8080", text: "统一入口，JWT 鉴权、注入用户头、Sentinel 限流。" },
+    { label: "rag-auth · 8081", text: "登录注册、JWT 双 Token、RBAC 菜单权限、字典公告、日志。" },
+    { label: "rag-ai · 8083", text: "会话、意图分流、检索、生成、模型治理、统计。" },
+    { label: "rag-ingest · 8084", text: "知识库、文档上传、五步索引管线、数据采集。" },
+    { label: "rag-mcp-server · 8085", text: "把知识库检索封装成 MCP 工具对外开放。" },
+    { label: "rag-web", text: "Vue3 + Element Plus 前端。" },
+    { label: "一服务一库", text: "auth 连 rag_auth，ai 连 rag_ai，ingest 连 PostgreSQL 的 rag_ingest，gateway 和 mcp-server 不连库。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "这个项目是从 0 到 1 你做的吗",
+  blocks: [
+    { label: "总", text: "实话实说，是从零搭起来的——环境、建表、Nacos 配置、五个服务的骨架、离线管线、在线问答主链路、前端联调，我都参与并负责了主要实现。" },
+    { label: "一句实话", text: "我不太爱用\"独立完成\"这个词，一个能跑的项目离不开前后的配合，但核心链路确实是我一手搭起来的，哪一行代码为什么这么写我都能讲清楚。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "项目最大的亮点是什么",
+  blocks: [
+    { label: "总", text: "我一般讲三个。" },
+    { label: "亮点一", text: "离线索引用六态状态机加条件更新当锁，不用分布式锁也能防并发串状态。" },
+    { label: "亮点二", text: "在线问答做了意图分流前置，闲聊和超范围问题不走检索，省掉大概 60% 的模型调用。" },
+    { label: "亮点三", text: "检索做了四级流水线——多路召回、RRF 融合、三级降级、rerank 精排，而不是简单查一次向量库。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "技术栈有哪些",
+  blocks: [
+    { label: "框架", text: "Spring Boot 3、Spring Cloud、Spring AI、MyBatis-Plus。" },
+    { label: "存储", text: "MySQL、PostgreSQL + pgvector、Redis、MinIO。" },
+    { label: "中间件", text: "Nacos、Sentinel。" },
+    { label: "前端", text: "Vue3 + Element Plus。" },
+    { label: "收一句", text: "另外用 OpenFeign 做服务间调用，把检索能力通过 MCP 开放出去。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "为什么拆成微服务，不做一个单体",
+  blocks: [
+    { label: "总", text: "三个原因。" },
+    { label: "一 · 边界清楚", text: "认证、问答、索引、开放服务各管各的，数据库也隔离。" },
+    { label: "二 · 独立扩容", text: "索引管线是计算密集型，问答是延迟敏感型，分开部署互不影响。" },
+    { label: "三 · 教学完整", text: "能完整展示 Spring Cloud 那一套——网关、注册配置中心、服务间调用、限流都有落点。" },
+    { label: "代价", text: "本地要把五个服务都起起来，配置也比单体复杂。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "RAG 的完整流程是什么样的",
+  blocks: [
+    { label: "总", text: "整个流程是两段式——离线建库、在线问答，中间靠\"同一个 embedding 模型\"对齐。" },
+    { label: "离线段五步", text: "文档上传到 MinIO → Tika 按类型解析成文本 → 清洗掉页眉页脚乱码 → 按语义递归分块、10% 重叠 → 向量模型批量向量化，连块正文一起落进 pgvector。" },
+    { label: "在线段八步", text: "鉴权和会话归属校验 → 意图分流 → 必要的问题改写 → 问题向量化 → 多路检索 → rerank 精排 → 拼 Prompt 交给大模型生成 → 答案审核后落库响应。" },
+    { label: "收一句", text: "每次请求都落日志——原始问题、改写问题、命中块 ID、token、耗时、用户反馈全记下来，反馈进评测集，定期跑召回率和忠实度。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "入库和查询必须用同一个 embedding 模型吗",
+  blocks: [
+    { label: "总", text: "必须。" },
+    { label: "为什么", text: "不同模型把同一句话映射到的向量空间不一样，不可比——用 A 模型入库、B 模型查询，算出来的相似度没有意义。" },
+    { label: "踩过的坑", text: "容器里同时存在两个 embedding bean 时，Spring 注入会歧义，服务直接起不来。后来把模型选择器显式写死，chat 走一个、embedding 走另一个。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "什么是 Embedding，原理能讲一下吗",
+  blocks: [
+    { label: "总", text: "把文本映射成高维稠密向量，让\"语义相近\"变成\"向量距离相近\"。" },
+    { label: "训练", text: "双塔结构加对比学习——一对正确的（问题，段落）当正样本，同一个 batch 里其他段落当负样本，用 InfoNCE 这类损失把正样本拉近、负样本推远。所以它学到的本质是个相似度函数，不是\"理解语义\"，这也解释了为什么它擅长找相似、不擅长判断对错。" },
+    { label: "相似度", text: "最常用余弦相似度，只看方向不看长度，对文本长短不敏感；向量归一化后余弦等价于内积。注意 pgvector 的 `<=>` 返回的是余弦距离，等于 1 减余弦相似度——检索 SQL 写 `1 - (embedding <=> 向量)` 转回相似度。" },
+    { label: "收一句", text: "Embedding 是 RAG 的地基，地基换了上面全得重盖，所以模型选型要在项目最开始就定死。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "知道 Token 吗",
+  blocks: [
+    { label: "总", text: "Token 是大模型处理文本的最小单位，由 tokenizer 切出来，既不是字也不是词。" },
+    { label: "切法", text: "用 BPE 这类子词算法——高频词整块保留，低频词拆成子词。这也是模型数不清\"strawberry 有几个 r\"的原因，它看到的根本不是字母。" },
+    { label: "换算", text: "英文大概 1 token ≈ 4 个字符，中文一个汉字约 1 到 2 个 token。" },
+    { label: "决定三件事", text: "按 token 计费、上下文窗口按 token 算、分块大小也按 token 算——所以做 RAG 切块必须按 token，按字符算很容易超窗口被截断。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "RAG 的核心组件有哪几个",
+  blocks: [
+    { label: "总", text: "七个环节，按数据流串。" },
+    { label: "前四个 · 入库", text: "解析 Loader（PDF/Word 转文本，表格保结构、扫描件 OCR）→ 分块 Splitter（递归、语义、带 overlap）→ 向量化 Embedding（同一个模型、批量、带元数据）→ 向量存储 VectorStore（pgvector 建索引）。" },
+    { label: "后三个 · 查询", text: "检索 Retriever（向量召回 + 关键词召回 + 元数据过滤 + Top-K）→ 重排 Rerank（Top-50 精排到 Top-5，这一步性价比最高）→ 生成 Generator（Prompt 模板、上下文管理、引用溯源、兜底话术）。" },
+    { label: "增强件", text: "query 改写、意图分流、多轮记忆、评测集、可观测——不必需但决定上限。" },
+    { label: "收一句", text: "判断一个 RAG 好不好，不看模型多大，看这七个环节里哪个是短板。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "召回率低怎么办",
+  blocks: [
+    { label: "总", text: "召回率是整条链路决定的，我按入库、查询、检索、重排四层说，并给性价比顺序。" },
+    { label: "入库侧 · 天花板", text: "分块大小与 overlap 要合适、父子块（小块检索大块喂模型）、按结构切、元数据补全、中文场景换更好的 embedding、清理乱码和重复文档。" },
+    { label: "查询侧", text: "指代消解把\"它\"\"这个\"补全、错别字纠正、多查询扩展、HyDE 先编假答案再检索、多跳问题拆成子问题。" },
+    { label: "检索侧", text: "降相似度阈值、加大 Top-K、向量加 BM25 混合检索用 RRF 融合、元数据预过滤先把不该出现的文档排掉。" },
+    { label: "重排侧", text: "cross-encoder 把召回放大到 50 再精排到 5，这招在多数项目里收益最大。" },
+    { label: "收一句", text: "优化顺序：先加 rerank 和混合检索（改代码不改数据，收益最大），再调分块（要重建库，成本中等），最后才换模型（成本最高）；每步都用标注集测 Recall@K，不能凭感觉。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "阈值为什么是 0.35",
+  blocks: [
+    { label: "总", text: "这是实测标定出来的，不是拍脑袋。" },
+    { label: "起因", text: "一开始写 0.65，结果用户提问经常答\"知识库没找到相关内容\"，但库里明明有。" },
+    { label: "排查", text: "拆链路逐段验证，发现中文问句对语料的余弦相似度天然低 0.1 到 0.2——\"糖尿病是什么\"对全库 32 个分块最高才 0.4357，全被 0.65 卡掉了。" },
+    { label: "标定", text: "标定到 0.35 后，库内命中 0.63 到 0.70，库外主题最高 0.22，边界很清楚。" },
+    { label: "收一句", text: "这个坑给我的经验是：配置里的数字不能凭感觉定，得用真实语料标定。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "会涉及意图识别吗",
+  blocks: [
+    { label: "总", text: "涉及，我把它放在检索之前当路由层——它不负责答对，只负责把问题送到对的路上。" },
+    { label: "四路", text: "闲聊寒暄直接走小模型回，不进检索；知识问答走标准 RAG，这是主路；要查数据的走 Function Calling，不能靠文档编；模糊问题先反问澄清，不然拿错文档硬答、答得越自信越糟。" },
+    { label: "收一句", text: "价值不是\"更聪明\"，是\"更省、更准、更不容易答偏\"——闲聊超范围直接短路，省掉一次向量化和一次检索，大概省 60% 的模型调用。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "意图分流是怎么实现的，模型判断错了怎么办",
+  blocks: [
+    { label: "总", text: "规则优先、模型兜底——能用词表和模式命中的直接判，判不准才调模型分类，还不行兜底到知识问答。" },
+    { label: "兜底不对称", text: "这个兜底方向是刻意设计的：宁可把一个超范围问题当知识问答去检索（最坏答\"没找到\"），也不能把一个真问题判成闲聊直接拒答——后者是更严重的失败。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "问题改写怎么做",
+  blocks: [
+    { label: "触发", text: "有多轮历史、且问题里带指代词才触发，比如\"它\"\"这个\"\"第 X 条\"。" },
+    { label: "怎么做", text: "改写模型把指代词补全成完整问题，检索用改写后的句子，生成用用户的原句——改写句对检索友好，但用户看到的原始意图必须用原句，不然会觉得\"你答的不是我问的\"。" },
+    { label: "三道防线", text: "改写失败或结果异常就回退原问题，绝不让改写把主链路带崩。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "检索具体是怎么做的",
+  blocks: [
+    { label: "总", text: "多级流水线。" },
+    { label: "第一步 · 拆解多路", text: "复杂问题拆解、多路召回，每路各自取 Top-3。" },
+    { label: "第二步 · RRF 融合", text: "按名次融合多路结果，取 k=60。" },
+    { label: "第三步 · 三级降级", text: "命中不理想就阈值放宽到 0.7 倍、换原问题重试、最后兜底。" },
+    { label: "第四步 · 精排", text: "用 gte-rerank 把候选精排。" },
+    { label: "两个细节", text: "rankScore（精排分）用来排序，展示给用户的 score 是另一套相似度，不能混——不然用户看到\"相似度 0.9 却排第二\"会疑惑。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "RRF 融合的原理",
+  blocks: [
+    { label: "总", text: "RRF 只比名次不比分数。" },
+    { label: "为什么", text: "多路检索的分数刻度不一样，直接比没有意义，所以看每路的排名——一个文档在多路里都靠前，融合分就高。" },
+    { label: "公式", text: "每路的 1/(k+排名) 求和，k 取 60。这样多路共识的文档自然排到前面，而且不用关心各路的分数分布。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "降级和重试是一回事吗",
+  blocks: [
+    { label: "总", text: "不是，这俩我特意区分。" },
+    { label: "重试", text: "同样条件再来一次。" },
+    { label: "降级", text: "主动放宽条件——阈值放宽、换用原问题而不是改写句、换检索策略，是有层次地退让，不是傻重试。" },
+    { label: "收一句", text: "面试讲清楚\"降级≠重试\"很加分。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "检索结果怎么拼进 Prompt，引用怎么对齐",
+  blocks: [
+    { label: "拼上下文", text: "把命中片段按编号 [1][2][3] 列进上下文，Prompt 要求模型回答时用这些编号标注来源。" },
+    { label: "前端", text: "拿到答案后把 [1][2] 解析成可点的引用卡片——点开拿块 ID 去查原文高亮。" },
+    { label: "最容易错", text: "编号对齐。如果片段顺序和编号对不上，用户点引用看到的就不是那句话，所以生成后我会校验编号是否都在命中范围内。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "空命中怎么处理",
+  blocks: [
+    { label: "总", text: "直接短路——不调大模型，返回预设的\"没找到相关内容\"话术。" },
+    { label: "好处", text: "既省 token，也避免模型在没依据时编答案。" },
+    { label: "收一句", text: "空命中还会落日志，进\"无答案 TOP20\"统计，用来发现语料缺口——哪些问题被问得最多却答不上来，就知道该补什么文档了。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "生成是同步还是流式",
+  blocks: [
+    { label: "总", text: "两条链路都有。" },
+    { label: "同步", text: "简单，适合接口调用。" },
+    { label: "流式", text: "用 SSE，用户逐字看到答案，体验好。" },
+    { label: "关键", text: "两条链路共享同一个 prepareContext——会话校验、意图分流、检索、Prompt 拼装都在这一段做完，只在\"生成\"这一步分叉。" },
+    { label: "收一句", text: "降级策略只有一份，改一处两边生效，不会出现两条链路行为不一致。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "流式输出下怎么降级",
+  blocks: [
+    { label: "总", text: "这是我认为最棘手的一个点。" },
+    { label: "难在哪", text: "同步时模型失败可以无缝换一个重试，用户无感；但流式是逐字吐，用户屏幕上已经有字了，这时候换模型重跑等于给用户另一篇开头，比直接报错还糟。" },
+    { label: "解法一", text: "用 Flux.defer 把 stream() 包起来，让连接真正订阅时才建立，首块之前始终留切换余地。" },
+    { label: "解法二", text: "用 AtomicBoolean firstDeltaSent 标记用户有没有看到第一个字——首块前失败换模型重试，首块后失败就不换了，直接抛异常并把已输出字数带进去，同时照样记账因为 token 可能已经扣了。" },
+    { label: "收一句", text: "LLM 应用的降级不是简单 retry，得以\"用户是否已经看到输出\"为界来设计。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "答案审核怎么做",
+  blocks: [
+    { label: "总", text: "生成后做审核，检查答案是否超出给定片段、是否忠实于引用。" },
+    { label: "三种结果", text: "通过、部分超出、未通过。" },
+    { label: "处理", text: "未通过会打回重写一次，仍不通过就带标记放行——不是直接拒绝，因为宁可给用户带警告的答案，也不要什么都不给。" },
+    { label: "收一句", text: "审核状态透出到前端，通过时静默，部分或未通过才显示提示。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "用户反馈怎么用的",
+  blocks: [
+    { label: "落库", text: "点赞点踩落在 chat_feedback 表，一人一条、改主意就更新不新增。" },
+    { label: "进评测集", text: "踩的原因分类进评测集。" },
+    { label: "收一句", text: "统计大屏有差评趋势——踩的比例涨了，说明要么语料有问题、要么检索召回掉了，这是定位问题的重要信号。" }
+  ],
+  note: ""
+},
+/* ===== RAG 口语稿（批量新增 15 条） ===== */
+{
+  group: "RAG 项目",
+  title: "消息这块表是怎么设计的",
+  blocks: [
+    { label: "总", text: "三张表：会话、消息、反馈。" },
+    { label: "chat_session", text: "session_id（UUID）、user_id、title、model_id、message_count、last_message_time、deleted。" },
+    { label: "chat_message", text: "session_id、user_id、msg_role、content、model_code、三种 token 数、retrieved_chunks、cost_time、msg_status、intent、rewritten_query、audit_status、audit_reason。" },
+    { label: "chat_feedback", text: "message_id、session_id、user_id、rating、reason。" },
+    { label: "关系", text: "一条会话多条消息，消息按 session_id 关联，反馈按 message_id 关联。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "为什么用 UUID 的 session_id，不用自增 id",
+  blocks: [
+    { label: "总", text: "这是防越权访问。" },
+    { label: "自增的问题", text: "自增 id 是给数据库内部用的，如果前端直接拿 /chat/history/{id} 这种递增 id，把数字改一改就能看别人的对话。" },
+    { label: "怎么做", text: "用一个不可猜的 UUID 给前端，同时所有查询的 where 都带 user_id——就算拿到别人的 session_id 也查不到数据。" },
+    { label: "收一句", text: "归属校验写进 SQL，不靠 Service 里\"记得判断\"。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "message_count 为什么要冗余存",
+  blocks: [
+    { label: "总", text: "列表页要显示每条会话多少条消息，如果每次都去消息表 count 一遍，N 条会话就是 N 次 count。" },
+    { label: "怎么做", text: "冗余一个字段，一次问答固定 +2（一问一答），列表直接读。" },
+    { label: "教学上故意留的坑", text: "更新函数里如果写成\"覆盖赋值\"而不是 message_count + 2，计数会被冲掉——我们实现用的是增量，是对的。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "会话列表按什么排序",
+  blocks: [
+    { label: "总", text: "按 last_message_time 倒序。" },
+    { label: "坑", text: "空会话这个字段是 NULL，MySQL 里 NULL 在倒序时会沉到最底，超过 limit 就\"凭空消失\"。" },
+    { label: "怎么做", text: "用 coalesce(last_message_time, create_time) 兜底，保证新会话排最前。" },
+    { label: "两列一起排的好处", text: "只有一个排序键时，同一秒创建的会话顺序会随机跳动，用户会看到侧栏\"自己换位置\"。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "retrieved_chunks 存的是什么，为什么不存正文",
+  blocks: [
+    { label: "存什么", text: "命中块的 ID 数组，比如 [101,205,309]，是 JSON 列。" },
+    { label: "为什么不存正文", text: "一条回答命中 5 块、每块 500 字就是 2500 字冗余，而块 ID 只占几个字节。历史要展示引用原文时，拿这些 ID 回 PG 批量捞一次补齐。" },
+    { label: "收一句", text: "这个设计是整个引用溯源的地基——前端点引用卡片、拿块 ID 查原文高亮全靠它；统计\"无答案回答\"也靠它，json_length 为 0 就是没命中。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "字段名叫 msg_role，不叫 role 是为什么",
+  blocks: [
+    { label: "总", text: "因为 role 是 MySQL 8 的保留字，直接用得在每条 SQL 里写反引号，漏一处就是语法错误。" },
+    { label: "收一句", text: "加个前缀 msg_role 一劳永逸——很小的细节，但能看出有没有真写过 SQL。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "一条消息什么时候落库",
+  blocks: [
+    { label: "用户消息", text: "在 prepareContext 里先落库——即使后面分类、生成失败，用户的提问也不能丢。" },
+    { label: "顺序坑", text: "历史必须在保存本轮提问之前取，否则本轮问题会出现两次，一次当历史、一次当 Prompt 的问题段。" },
+    { label: "助手消息", text: "在生成并审核完成后落库。失败和中断也落，用 msg_status 区分：0 成功、1 失败、2 生成中断。" },
+    { label: "收一句", text: "流式生成到一半断了，半截答案也会落库并标成中断，不会让这段对话凭空消失。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "澄清和兜底的话术也落库吗",
+  blocks: [
+    { label: "总", text: "落。" },
+    { label: "怎么做", text: "像\"请明确一下你想问什么\"这种澄清反问、以及超出范围的兜底话术，都在 prepareContext 阶段就直接落库，和正常回答走同一张表，只是 intent 不同。" },
+    { label: "收一句", text: "这样历史回显时，用户能看到完整的多轮过程，不会出现\"我问了但没记录\"的断层。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "消息表里还存了哪些额外信息",
+  blocks: [
+    { label: "总", text: "除了正文和 token，还存 intent、rewritten_query、audit_status 和 audit_reason。" },
+    { label: "不是为了展示", text: "是为了统计和追溯——闲聊占比、澄清率按 intent 聚合；前端只要 rewritten_query 不为 null 就展示\"我理解的问题是……\"；审核状态通过时静默、不通过才提示。" },
+    { label: "收一句", text: "一条消息把问答全过程的关键决策都留下了。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "多轮对话历史怎么带进 Prompt",
+  blocks: [
+    { label: "总", text: "按最近 N 轮取，rag.chat.history-rounds 默认 5 轮，代码里取 historyRounds * 2 条——因为一轮是一问一答两条消息。" },
+    { label: "为什么需要", text: "多轮指代像\"它\"\"第二篇\"靠这些历史才解得开。" },
+    { label: "两个细节", text: "闲聊不需要长记忆，只取最近 4 条，带多了纯烧 token；历史顺序是先取再存本轮提问，避免本轮问题重复出现。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "历史消息怎么回显，引用怎么补原文",
+  blocks: [
+    { label: "总", text: "列表接口先分页查出消息，然后遍历收集所有 retrieved_chunks 里的块 ID，去重后一次 in 查询回 PG 取原文——不是每条消息查一次，不然 N+1 查询性能会炸。" },
+    { label: "反馈", text: "同时把当前用户对这批消息的反馈也一次 in 查出来，回显\"已赞/已踩\"状态。" },
+    { label: "收一句", text: "最后按消息 ID 把块 ID 映射回引用列表，组装成 VO 返回。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "删除会话是物理删除吗",
+  blocks: [
+    { label: "总", text: "逻辑删除，deleted 置 1，消息记录保留，历史可追溯。" },
+    { label: "查询", text: "列表和详情查询都带 deleted=0 过滤。" },
+    { label: "收一句", text: "管理端有个接口能看到已删的行，用来核查\"用户说删了但数据还在不在\"。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "点赞点踩怎么存的，能改吗",
+  blocks: [
+    { label: "一人一条", text: "chat_feedback 表有唯一键 uk_msg_user（message_id + user_id），保证一人一条。用户改主意就 update 已有记录，不插新的。" },
+    { label: "踩的原因", text: "答非所问、引用错误、内容不全，这些进评测集。" },
+    { label: "收一句", text: "表上还有 idx_rating_time 索引，专门服务差评趋势统计。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "标题是怎么来的",
+  blocks: [
+    { label: "默认", text: "新建会话默认标题\"新会话\"。" },
+    { label: "首轮", text: "首轮问答时把用户第一条提问取前 20 字作为标题，并且只在首轮写——更新函数里 title 是可选参数，非首轮传空就不覆盖。" },
+    { label: "收一句", text: "这样标题不会随着每轮提问乱变。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "消息存储的坑，你踩过哪个",
+  blocks: [
+    { label: "坑一 · retrieved_chunks 判空", text: "这是 JSON 列，一开始用 ='[]' 判断，JSON 格式有点空格差异就匹配不上，后来改成 ifnull(json_length(...),0)=0。" },
+    { label: "坑二 · 会话计数", text: "早期写法会用新值覆盖 message_count，导致计数被冲掉，后来改成 message_count + 2 的增量更新。" }
+  ],
+  note: ""
+},
+/* ===== RAG 口语稿（批量新增 22 条） ===== */
+{
+  group: "RAG 项目",
+  title: "离线索引管线具体几步",
+  blocks: [
+    { label: "总", text: "五步，任何一步失败落到对应状态，可重试。" },
+    { label: "一 · 下载", text: "从 MinIO 下载文档。" },
+    { label: "二 · 解析", text: "按类型用 Tika 解析成文本。" },
+    { label: "三 · 清洗", text: "页眉页脚、重复空行、乱码。" },
+    { label: "四 · 分块", text: "递归分块。" },
+    { label: "五 · 向量化", text: "批量向量化（每批不超过 10 条），连块带向量同事务落库。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "claimed 标志是干什么的",
+  blocks: [
+    { label: "总", text: "这是最关键的一步，它把两件事分开：\"我有没有拿到执行权\"和\"我跑得顺不顺利\"。" },
+    { label: "没拿到执行权", text: "是正常并发，日志留一条 warn 就走。" },
+    { label: "拿到了却抛异常", text: "才写失败状态。" },
+    { label: "收一句", text: "没有这个标志时，调度线程会把别人正在跑的文档误标成失败——这是最容易写错的地方。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "秒传是怎么做的",
+  blocks: [
+    { label: "总", text: "上传时算 MD5，命中同库已有文件就直接秒传。" },
+    { label: "早期的坑", text: "只按 MD5 命中就返回，用户以为文件已存在，实际那条记录卡在失败态或中间态，永远不可检索。" },
+    { label: "怎么做", text: "改成命中后先看状态，非完成态就重置并重新入队。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "向量和文本怎么保证一致",
+  blocks: [
+    { label: "总", text: "落库放在一个事务里——先清旧块再写新块，最后回写知识库的篇数和块数。" },
+    { label: "校验", text: "向量数量在写入前和块数做严格校验，数量对不上就整批失败、不进库。" },
+    { label: "收一句", text: "绝不能出现\"内容 A 配向量 B\"这种不报错的脏数据。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "对象存储 key 怎么设计的",
+  blocks: [
+    { label: "总", text: "按 kb{知识库id}/日期/{md5}.{扩展名} 组织。" },
+    { label: "收一句", text: "用 MD5 当文件名天然去重，同一文件只存一份。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "模型是怎么管理的，为什么不写死在配置里",
+  blocks: [
+    { label: "总", text: "存在 ai_model 表里，场景和模型绑定，走工厂创建、路由选择、网关降级。" },
+    { label: "为什么不写死", text: "写在配置里改一次要重启，存表里可以在管理界面改，还能给不同场景配不同降级链。" },
+    { label: "收一句", text: "模型 Key 用 AES 加密存储，不明文落库。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "降级链怎么工作的",
+  blocks: [
+    { label: "总", text: "Router 先按场景拿到候选模型列表，Gateway 按顺序调用，当前一个失败就换下一个。" },
+    { label: "日志", text: "每级失败都记日志。" },
+    { label: "收一句", text: "某个模型接口挂了或限流了，用户侧还能继续问答。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "配额怎么控制",
+  blocks: [
+    { label: "总", text: "用 Redis 的 INCRBY 做实时计数，每次调用前判断今天还有没有额度，账本表异步对齐。" },
+    { label: "为什么", text: "高频路径不碰数据库——调用一多去数据库做 SUM 是扛不住的。" },
+    { label: "收一句", text: "Redis 和账本短期可能不一致，以账本为准异步校准，Redis 只做高频门控。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "统计大屏有哪些数据",
+  blocks: [
+    { label: "总", text: "总览、命中率、趋势、场景占比、TOP5 模型、无答案 TOP20 计数。" },
+    { label: "收一句", text: "全部走真实数据聚合，写路径只记明细、读路径才聚合。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "Sentinel 限流怎么配的",
+  blocks: [
+    { label: "总", text: "在网关用代码配规则（SentinelGatewayConfig），对 AI 接口限 5 QPS，走自定义 API 分组。" },
+    { label: "坑", text: "资源模式要用 RESOURCE_MODE_CUSTOM_API_NAME，常量在 SentinelGatewayConstants 里——写成 GatewayFlowRule 的常量会编译不过。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "JWT 双 Token 怎么设计的",
+  blocks: [
+    { label: "总", text: "access token 短有效期，refresh token 长有效期，用 type claim 区分。" },
+    { label: "网关", text: "拒绝 refresh token 访问业务接口。" },
+    { label: "前端", text: "axios 拦截 401、并发去重、静默换令牌、原请求重放一次；SSE 的 401 也走同一套。" },
+    { label: "收一句", text: "刷新时后端每次重查用户状态和角色并轮换新令牌。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "网关白名单要注意什么",
+  blocks: [
+    { label: "总", text: "必须包含 /api/auth/refresh，否则刷新请求到不了 auth 服务。" },
+    { label: "坑", text: "如果 Nacos 里显式配了 rag.security.whitelist，要手动把这个路径加进去——默认值里有，但显式配置会覆盖默认值。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "RBAC 是怎么落地的",
+  blocks: [
+    { label: "登录", text: "把菜单和权限点写进 JWT 快照。" },
+    { label: "管理端", text: "有服务端守卫，按精确路径拦截，只放行 ADMIN。" },
+    { label: "前端", text: "也有路由 meta 的 perm/admin 校验，但服务端守卫才是真正的防线——前端判断只是体验。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "本地起服务的坑",
+  blocks: [
+    { label: "坑一", text: "fork 出去的 JVM 必须传 -Dfile.encoding=UTF-8，否则 Nacos 的中文配置解析失败。" },
+    { label: "坑二", text: "Git Bash 里直接跑 mvn 会报找不到主类，因为脚本把 /d/... 路径原样传给 Windows 的 java——要用绝对 Windows 路径启动 classworlds。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "双数据源怎么配的",
+  blocks: [
+    { label: "总", text: "ai 服务主库是 MySQL rag_ai，另有一个只读 PG 数据源做 pgvector 检索。" },
+    { label: "坑", text: "手写 @Primary 指定主库——因为 DataSourceAutoConfiguration 带 @ConditionalOnMissingBean，只自建 PG 数据源会让主库自动配置整体退让，报 \"Failed to determine a suitable driver class\"。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "OpenFeign 和 MCP 在项目里怎么用的",
+  blocks: [
+    { label: "OpenFeign", text: "mcp-server 通过 OpenFeign 调 ai 服务的 POST /ai/internal/retrieve，用 X-Internal-Key 做内部鉴权。" },
+    { label: "MCP", text: "同时把检索能力封装成 MCP 工具对外暴露，工具描述写清楚什么时候调用。" },
+    { label: "收一句", text: "被调方也记 mcp_call_log，调用次数和成败能查。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "前端和后端怎么配合的",
+  blocks: [
+    { label: "总", text: "后端统一返回 R{code,msg,data}，前端 axios 拦截器自动解包成 data，所以页面里直接 res.records 用。" },
+    { label: "踩过的坑", text: "有几个新页面忘了 .data，表格一直空。" },
+    { label: "收一句", text: "流式问答前端用 fetch 读流，支持停止生成。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "踩过最印象深的一个坑",
+  blocks: [
+    { label: "总", text: "阈值 0.65 那个。" },
+    { label: "现象", text: "功能是好的、代码没错、日志正常，就是结果不对——用户问\"糖尿病是什么\"，库里明明有，模型却答\"没找到\"，因为不报错卡了一阵。" },
+    { label: "排查", text: "把链路拆开逐段验证才发现中文相似度天然低，标定到 0.35 就好了。" },
+    { label: "收一句", text: "这件事让我养成一个习惯：遇到\"不报错但结果不对\"的问题，盯着最终现象查不出来，得把链路拆开逐段验证。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "如果重新做，你会改进什么",
+  blocks: [
+    { label: "一 · 评测前置", text: "把评测体系前置——一开始就用标注集测 Recall@K 和忠实度，不要等出了问题才标定阈值。" },
+    { label: "二 · 配置规范", text: "把配置中心的版本和回滚做规范，Nacos 配置改错了能快速回退。" },
+    { label: "三 · 降级统一", text: "把流式和非流式的降级策略从设计一开始就统一，不要后补。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "这个项目你觉得哪里还不够",
+  blocks: [
+    { label: "总", text: "实话说，有三处没做。" },
+    { label: "一", text: "多 Agent 协作和规划范式——我们的场景是单链路 RAG 问答，用不上复杂的 Agent 编排。" },
+    { label: "二", text: "知识库的成员授权。" },
+    { label: "三", text: "无答案 TOP20 的明细（目前只有计数）。" },
+    { label: "收一句", text: "但这些是范围取舍，不是做不了。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "速记卡：RAG 面试口诀",
+  blocks: [
+    { label: "定位", text: "两段式 RAG：离线建库、在线问答，同一个 embedding 对齐。" },
+    { label: "分块", text: "语义递归 + 10% overlap，按 token 不按字符。" },
+    { label: "阈值", text: "0.35 实测标定，不是拍脑袋。" },
+    { label: "意图分流", text: "规则优先、模型兜底、方向不对称，省 60% 调用。" },
+    { label: "改写", text: "检索用改写句、生成用原句。" },
+    { label: "检索", text: "拆解多路 + RRF 只比名次 + 三级降级 + rerank。" },
+    { label: "降级", text: "降级≠重试，首块为界。" },
+    { label: "引用", text: "只存块 ID，点开回 PG 补原文，编号对齐。" },
+    { label: "状态机", text: "六态 + 条件更新当锁 + claimed 分语义。" },
+    { label: "秒传", text: "MD5 命中先看状态，非完成态重建。" },
+    { label: "消息存储", text: "UUID 防越权、+2 冗余计数、块 ID 存 JSON、先取历史再存本轮。" },
+    { label: "记账", text: "trace_id 串全程、Redis 高频门控、账本异步对齐。" },
+    { label: "安全", text: "双 Token + 归属写进 SQL where + 服务端守卫。" },
+    { label: "幻觉", text: "空命中短路 + 引用编号 + 审核打回，让它可追溯。" }
+  ],
+  note: ""
+},
+{
+  group: "RAG 项目",
+  title: "面试官爱挖的易错点",
+  blocks: [
+    { label: "答\"没找到\"但库里有", text: "根因是阈值 0.65 太高，实测标定到 0.35。" },
+    { label: "服务起不来", text: "两个 embedding bean 注入歧义，显式指定模型选择器。" },
+    { label: "IllegalAccessError", text: "Spring AI BOM 版本混用，统一版本。" },
+    { label: "中文配置解析失败", text: "JVM 编码非 UTF-8，传 -Dfile.encoding=UTF-8。" },
+    { label: "统计大屏全是 0", text: "SQL 把 call_status 写成 status，列名对齐真实字段。" },
+    { label: "表格一直空", text: "前端忘了 .data 解包，统一用拦截器解包。" },
+    { label: "会话列表顺序乱跳", text: "只有一个排序键，coalesce 双列排序。" },
+    { label: "引用点开内容不对", text: "片段顺序与编号没对齐，生成后校验编号范围。" },
+    { label: "历史里本轮问题出现两次", text: "存完提问才取历史，先取历史再存本轮。" },
+    { label: "计数被冲掉", text: "覆盖赋值而非 +2，用 message_count + 2。" },
+    { label: "越权看别人对话", text: "前端用自增 id，UUID + where 带 user_id。" },
+    { label: "流式换模型出现\"另一篇开头\"", text: "首块后还降级，首块为界之后认输。" },
+    { label: "ThreadLocal 丢失", text: "异步线程不继承，提交前显式传 userId/traceId。" },
+    { label: "刷新令牌 401 一直踢人", text: "白名单没放 refresh，Nacos 白名单加 /api/auth/refresh。" }
+  ],
+  note: ""
+},
 /* ===================== AICoding（新增 2 条） ===================== */
 {
   group: "AICoding",
