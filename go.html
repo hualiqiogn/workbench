@@ -294,6 +294,10 @@ body.editing .q-tools{display:none}
   font-size:11.5px; font-weight:800; letter-spacing:.3px;
   margin-top:1px;
 }
+.q-star{
+  flex:0 0 auto; color:#f5a623; font-size:13px; line-height:24px;
+  text-shadow:0 1px 2px rgba(245,166,35,.28); margin-top:1px;
+}
 .q-title{
   flex:1; margin:0; font-size:15.5px; line-height:1.6;
   font-weight:800; color:var(--ink); word-break:break-word;
@@ -477,17 +481,17 @@ code{
 </div>
 <div id="savedTip">✅ 已保存到本机</div>
 
-<script src="data/iv1.js?v=34"></script>
-<script src="data/iv2.js?v=34"></script>
-<script src="data/iv3.js?v=34"></script>
-<script src="data/iv4.js?v=34"></script>
-<script src="data/iv5.js?v=34"></script>
-<script src="data/pj.js?v=34"></script>
-<script src="data/hr.js?v=34"></script>
-<script src="data/boss.js?v=34"></script>
-<script src="data/resume.js?v=34"></script>
-<script src="data/shishi.js?v=34"></script>
-<script src="data/agent.js?v=34"></script>
+<script src="data/iv1.js?v=35"></script>
+<script src="data/iv2.js?v=35"></script>
+<script src="data/iv3.js?v=35"></script>
+<script src="data/iv4.js?v=35"></script>
+<script src="data/iv5.js?v=35"></script>
+<script src="data/pj.js?v=35"></script>
+<script src="data/hr.js?v=35"></script>
+<script src="data/boss.js?v=35"></script>
+<script src="data/resume.js?v=35"></script>
+<script src="data/shishi.js?v=35"></script>
+<script src="data/agent.js?v=35"></script>
 <script>
 (function(){
   "use strict";
@@ -696,6 +700,7 @@ code{
          +   '<div class="q-head">'
          +     '<span class="q-dot' + (st === "none" ? "" : " " + st) + '"></span>'
          +     '<span class="q-no">' + pad(it.no) + '</span>'
+         +     (it.star ? '<span class="q-star" title="面试重点">★</span>' : '')
          +     '<h3 class="q-title"' + ed + '>' + esc(it.title) + '</h3><span class="q-chev">›</span></div>'
          +   '<div class="q-body">' + mk
          +     '<div class="ans-wrap">'
@@ -1176,7 +1181,7 @@ code{
   // 缓存自愈：简历题库应为 81 条。若手机上仍读到旧缓存（如 74 条），自动清缓存并重载一次。
   (function(){
     try {
-      var needVer = "34";
+      var needVer = "35";
       var healKey = "wb_healed_" + needVer;
       var resOk = (window.__RES || []).some(function(x){ return x.title === "向量检索的查询效率优化"; });
       var scriptVer = (document.querySelector('script[src*="resume.js"]').getAttribute("src").match(/v=(\d+)/) || [])[1] || "";
