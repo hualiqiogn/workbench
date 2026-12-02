@@ -1178,14 +1178,25 @@ code{
   document.getElementById("nImpl").textContent = IMPL.length;
   document.getElementById("nAgent").textContent = AGENT.length;
 
-  // 缓存自愈：简历题库应为 81 条。若手机上仍读到旧缓存（如 74 条），自动清缓存并重载一次。
+  // 缓存自愈：检测到旧数据时自动清缓存并重载；?rescue=1 为强制急救入口。
   (function(){
+    // 一键急救：/?rescue=1 —— 无条件注销所有 SW、清空所有缓存后重载，专治手机旧 PWA 攥缓存不放
+    if (/[?&]rescue=1/.test(location.search)) {
+      var hardReset = function(){
+        try { if (window.caches) caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).catch(function(){}); } catch(e){}
+        try { if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }).catch(function(){}); } catch(e){}
+        setTimeout(function(){ location.replace(location.pathname + '?healed=' + Date.now()); }, 700);
+      };
+      if (document.readyState === 'complete') hardReset(); else window.addEventListener('load', hardReset, { once:true });
+      return;
+    }
     try {
       var needVer = "37";
       var healKey = "wb_healed_" + needVer;
       var resOk = (window.__RES || []).some(function(x){ return x.title === "向量检索的查询效率优化"; });
+      var pjOk = (window.__PJ || []).some(function(x){ return x.title === "请介绍一下你的 RAG 项目"; });
       var scriptVer = (document.querySelector('script[src*="resume.js"]').getAttribute("src").match(/v=(\d+)/) || [])[1] || "";
-      if (!resOk || scriptVer !== needVer) {
+      if (!resOk || !pjOk || scriptVer !== needVer) {
         if (!sessionStorage.getItem(healKey)) {
           sessionStorage.setItem(healKey, "1");
           var reset = function(){
