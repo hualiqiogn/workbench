@@ -484,17 +484,17 @@ code{
 </div>
 <div id="savedTip">✅ 已保存到本机</div>
 
-<script src="data/iv1.js?v=39"></script>
-<script src="data/iv2.js?v=39"></script>
-<script src="data/iv3.js?v=39"></script>
-<script src="data/iv4.js?v=39"></script>
-<script src="data/iv5.js?v=39"></script>
-<script src="data/pj.js?v=39"></script>
-<script src="data/hr.js?v=39"></script>
-<script src="data/boss.js?v=39"></script>
-<script src="data/resume.js?v=39"></script>
-<script src="data/shishi.js?v=39"></script>
-<script src="data/agent.js?v=39"></script>
+<script src="data/iv1.js?v=40"></script>
+<script src="data/iv2.js?v=40"></script>
+<script src="data/iv3.js?v=40"></script>
+<script src="data/iv4.js?v=40"></script>
+<script src="data/iv5.js?v=40"></script>
+<script src="data/pj.js?v=40"></script>
+<script src="data/hr.js?v=40"></script>
+<script src="data/boss.js?v=40"></script>
+<script src="data/resume.js?v=40"></script>
+<script src="data/shishi.js?v=40"></script>
+<script src="data/agent.js?v=40"></script>
 <script>
 (function(){
   "use strict";
@@ -990,6 +990,17 @@ code{
   function b64decode(s){
     try { return decodeURIComponent(escape(atob(String(s || "").replace(/\s/g, "")))); } catch(e){ return ""; }
   }
+  function authHeader(){
+    return (syncToken.indexOf("github_pat_") === 0 ? "Bearer " : "token ") + syncToken;
+  }
+  function parseSync(d){
+    if (!d) return null;
+    if (d.edits) return d;
+    if (d.content){
+      try { var p = JSON.parse(b64decode(d.content)); return p && p.edits ? p : null; } catch(e){}
+    }
+    return null;
+  }
   function stampEdits(){
     var now = Date.now();
     Object.keys(edits).forEach(function(k){
@@ -1016,10 +1027,16 @@ code{
     return changed;
   }
   function fetchRemote(){
+    /* 首选 raw（不计 API 限额）；raw 不通时退回 GitHub API，双通道保底 */
     return fetch(SYNC_RAW + "?t=" + Date.now(), { cache:"no-store" })
       .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function(d){ return d && d.edits ? d : null; })
-      .catch(function(){ return null; });
+      .then(parseSync)
+      .catch(function(){
+        return fetch(SYNC_API + "?ref=" + SYNC_BRANCH + "&t=" + Date.now(), {
+          headers: { Accept:"application/vnd.github+json" }
+        }).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(parseSync).catch(function(){ return null; });
+      });
   }
   function pullNow(manual){
     /* 正在改字时不要重绘，免得把光标和未收完的内容冲掉 */
@@ -1048,7 +1065,7 @@ code{
     stampEdits();
     var mine = JSON.parse(JSON.stringify(edits));
     return fetch(SYNC_API + "?ref=" + SYNC_BRANCH + "&t=" + Date.now(), {
-      headers: { Authorization:"token " + syncToken, Accept:"application/vnd.github+json" }
+      headers: { Authorization:authHeader(), Accept:"application/vnd.github+json" }
     }).then(function(r){ return r.ok ? r.json() : null; }).then(function(cur){
       var remote = null;
       if (cur && cur.content) {
@@ -1076,7 +1093,7 @@ code{
       if (cur && cur.sha) body.sha = cur.sha;
       return fetch(SYNC_API, {
         method: "PUT",
-        headers: { Authorization:"token " + syncToken, Accept:"application/vnd.github+json", "Content-Type":"application/json" },
+        headers: { Authorization:authHeader(), Accept:"application/vnd.github+json", "Content-Type":"application/json" },
         body: JSON.stringify(body)
       });
     }).then(function(r){
@@ -1366,7 +1383,7 @@ code{
       return;
     }
     try {
-      var needVer = "39";
+      var needVer = "40";
       var healKey = "wb_healed_" + needVer;
       var resOk = (window.__RES || []).some(function(x){ return x.title === "向量检索的查询效率优化"; });
       var pjOk = (window.__PJ || []).some(function(x){ return x.title === "请介绍一下你的 RAG 项目"; });
