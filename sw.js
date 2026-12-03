@@ -1,4 +1,4 @@
-const CACHE = 'workbench-v41';
+const CACHE = 'workbench-v42';
 const ASSETS = [
   './',
   './index.html',
