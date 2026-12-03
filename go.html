@@ -123,6 +123,8 @@ body{
   background:linear-gradient(135deg,#e9f8ef,#f4fdf8);
   border-color:#9ed8b8; color:var(--green-d);
 }
+.tbtn.sync-ok{border-color:#9ed8b8;color:var(--green-d);background:#f3fcf7}
+.tbtn.sync-err{border-color:#e9b3b3;color:var(--red);background:#fff7f7}
 
 .modes{
   display:flex; gap:4px; padding:3px;
@@ -447,7 +449,7 @@ code{
       <button class="nav-item" data-view="agent"><span class="ic">🤖</span>Agent<em id="nAgent">0</em></button>
     </nav>
     <div class="side-sep">使用提示</div>
-    <div class="side-tip"><b>📖 阅读模式</b>：展开题目直接看答案。<br><b>🎯 背诵模式</b>：展开只显示题目，点「点击显示答案」再看全文，适合自测。<br><b>🏗️ 项目问题</b>：MES / RAG 两个项目分开放，五条亮点是三层答法。<br><b>💬 招聘回答</b>：BOSS 上的开场问题，按情况给答法。<br><b>📄 简历问题</b>：点大标题展开知识点列表，点进去先看 是什么/为什么/怎么做/实际应用，再看面试官可能的追问。<br><b>🛠️ 实施问题</b>：泛微实施岗方向，Q1~Q21 口语版 + 场景题。<br><b>🤖 Agent</b>：Agent 五大模块（架构机制 / 工程优化 / 框架前沿 / 场景落地 / AI 协作），考点 + 推荐话术。<br>点标题展开收起；小点标题红色，技术名词为行内代码。<br><b>✏️ 编辑</b>：遇到错别字点「编辑」直接改，自动保存在本机。</div>
+    <div class="side-tip"><b>📖 阅读模式</b>：展开题目直接看答案。<br><b>🎯 背诵模式</b>：展开只显示题目，点「点击显示答案」再看全文，适合自测。<br><b>🏗️ 项目问题</b>：MES / RAG 两个项目分开放，五条亮点是三层答法。<br><b>💬 招聘回答</b>：BOSS 上的开场问题，按情况给答法。<br><b>📄 简历问题</b>：点大标题展开知识点列表，点进去先看 是什么/为什么/怎么做/实际应用，再看面试官可能的追问。<br><b>🛠️ 实施问题</b>：泛微实施岗方向，Q1~Q21 口语版 + 场景题。<br><b>🤖 Agent</b>：Agent 五大模块（架构机制 / 工程优化 / 框架前沿 / 场景落地 / AI 协作），考点 + 推荐话术。<br>点标题展开收起；小点标题红色，技术名词为行内代码。<br><b>✏️ 编辑</b>：遇到错别字点「编辑」直接改，自动保存在本机并上传云端；手机改完点「✅ 完成」，电脑刷新即可看到，反之亦然。首次使用点顶部「☁️ 同步设置」填一次 GitHub Token（两台设备各填一次）。</div>
   </aside>
 
   <main class="content">
@@ -463,10 +465,11 @@ code{
         <button class="tbtn" id="collapseAll">全部收起</button>
         <button class="tbtn" id="editBtn">✏️ 编辑</button>
         <button class="tbtn" id="exportBtn" hidden>⬇ 导出修改</button>
+        <button class="tbtn" id="syncBtn" title="首次点一下填入 GitHub Token，之后自动双向同步">☁️ 同步设置</button>
         <button class="tbtn" id="resetBtn" hidden>↺ 还原原文</button>
       </div>
     </div>
-    <div class="edit-tip" id="editTip" hidden>✏️ <b>编辑模式</b>：点题目末尾的「编辑这题」只改那一题；点顶部「编辑」可一次改全部。改完<b>自动存本机</b>（刷新不丢），也可按 <b>Ctrl+S</b> 手动存一下；「⬇ 导出修改」可把改动导出来。</div>
+    <div class="edit-tip" id="editTip" hidden>✏️ <b>编辑模式</b>：点题目末尾的「编辑这题」只改那一题；点顶部「编辑」可一次改全部。改完<b>自动存本机并上传云端</b>，点「✅ 完成」立即同步；另一台设备刷新页面就能看到。「⬇ 导出修改」可把改动导出来。首次使用请点顶部「☁️ 同步设置」填一次 GitHub Token（只存本机，不写进网页）。</div>
     <div class="filters" id="filters">
       <button class="fchip on" data-f="all">全部</button>
       <button class="fchip" data-f="none">未标记</button>
@@ -481,17 +484,17 @@ code{
 </div>
 <div id="savedTip">✅ 已保存到本机</div>
 
-<script src="data/iv1.js?v=38"></script>
-<script src="data/iv2.js?v=38"></script>
-<script src="data/iv3.js?v=38"></script>
-<script src="data/iv4.js?v=38"></script>
-<script src="data/iv5.js?v=38"></script>
-<script src="data/pj.js?v=38"></script>
-<script src="data/hr.js?v=38"></script>
-<script src="data/boss.js?v=38"></script>
-<script src="data/resume.js?v=38"></script>
-<script src="data/shishi.js?v=38"></script>
-<script src="data/agent.js?v=38"></script>
+<script src="data/iv1.js?v=39"></script>
+<script src="data/iv2.js?v=39"></script>
+<script src="data/iv3.js?v=39"></script>
+<script src="data/iv4.js?v=39"></script>
+<script src="data/iv5.js?v=39"></script>
+<script src="data/pj.js?v=39"></script>
+<script src="data/hr.js?v=39"></script>
+<script src="data/boss.js?v=39"></script>
+<script src="data/resume.js?v=39"></script>
+<script src="data/shishi.js?v=39"></script>
+<script src="data/agent.js?v=39"></script>
 <script>
 (function(){
   "use strict";
@@ -527,6 +530,7 @@ code{
   /* ================= 本地修改（错别字自己改，存本机） ================= */
   var EDIT_KEY = "wb_edits";
   var edits = {};
+  var syncReady = false;   // 云端同步模块初始化后置 true，之前的本地迁移不触发上传
   try { edits = JSON.parse(localStorage.getItem(EDIT_KEY) || "{}") || {}; } catch(e){ edits = {}; }
   // v28：旧版编辑按下标存储，插入题目后会串位显示旧内容。此版本起丢弃这些不可信的旧数据。
   try {
@@ -539,6 +543,32 @@ code{
 
   function saveEdits(){
     try { localStorage.setItem(EDIT_KEY, JSON.stringify(edits)); } catch(e){}
+    if (syncReady) schedulePush();   // 本地落盘后顺手排一次云端上传
+  }
+
+  /* 原始数据快照：云端修改到来时可先还原再重放全部编辑，避免重复叠加 */
+  function applyEditsToViews(){
+    Object.keys(VIEWS).forEach(function(v){
+      VIEWS[v].data.forEach(function(it){
+        var od = it.__origData;
+        if (!od) return;
+        it.title = od.title;
+        it.note = od.note;
+        var parts = it.points || it.blocks || [];
+        for (var i=0;i<parts.length;i++){
+          if (od.parts[i]){ parts[i].label = od.parts[i].label; parts[i].text = od.parts[i].text; }
+        }
+        var e = edits[v + "|" + it.__origTitle];
+        if (!e) return;
+        if (e.title) it.title = e.title;
+        if (e.note) it.note = e.note;
+        if (e.parts) e.parts.forEach(function(p, i){
+          if (!parts[i] || !p) return;
+          if (p.label != null) parts[i].label = p.label;
+          if (p.text != null) parts[i].text = p.text;
+        });
+      });
+    });
   }
 
   /* 给每题一个稳定 id（栏目#原始下标，仅用于 DOM 定位），并把本地改动合并进数据。
@@ -550,6 +580,12 @@ code{
         it.__k = v + "#" + i;
         it.__view = v;
         it.__origTitle = it.title;
+        var parts0 = it.points || it.blocks || [];
+        it.__origData = {
+          title: it.title,
+          note: it.note,
+          parts: parts0.map(function(p){ return { label:p.label, text:p.text }; })
+        };
       });
     });
     // 2) 迁移v29：再次清理 → 标题键（前 74 条下标已复原，可按当前题目标题找回）
@@ -566,20 +602,7 @@ code{
     });
     if (migrated) saveEdits();
     // 3) 按标题键合并进数据
-    Object.keys(VIEWS).forEach(function(v){
-      VIEWS[v].data.forEach(function(it){
-        var e = edits[v + "|" + it.__origTitle];
-        if (!e) return;
-        if (e.title) it.title = e.title;
-        if (e.note) it.note = e.note;
-        var parts = it.points || it.blocks || [];
-        if (e.parts) e.parts.forEach(function(p, i){
-          if (!parts[i] || !p) return;
-          if (p.label != null) parts[i].label = p.label;
-          if (p.text != null) parts[i].text = p.text;
-        });
-      });
-    });
+    applyEditsToViews();
   })();
 
   /* 可编辑区 HTML → 带反引号的纯文本（保住 code 强调） */
@@ -909,8 +932,9 @@ code{
   /* Ctrl/Cmd + S：立刻落盘（平时 350ms 自动存，这个只是手动确认一下） */
   var savedTip = document.getElementById("savedTip");
   var tipTimer = null;
-  function flashSaved(){
+  function flashSaved(msg){
     if (!savedTip) return;
+    savedTip.textContent = msg || "✅ 已保存到本机";
     savedTip.classList.add("on");
     clearTimeout(tipTimer);
     tipTimer = setTimeout(function(){ savedTip.classList.remove("on"); }, 1400);
@@ -936,7 +960,156 @@ code{
     }
     saveEdits();
     flashSaved();
+    pushNow();
   });
+
+  /* ================= 云端同步：手机 ↔ 电脑 修改互相同步 =================
+     读：raw.githubusercontent.com 的独立 sync-data 分支（不触发 Pages 重建，无需 token）
+     写：GitHub Contents API（只在本机浏览器保存 token，不写进网页文件）
+     冲突：按每条编辑的 _ts 时间戳，新的覆盖旧的，另一条保留。 */
+  var SYNC_TOKEN_KEY = "wb_sync_token";
+  var SYNC_REPO = "hualiqiogn/workbench";
+  var SYNC_BRANCH = "sync-data";
+  var SYNC_RAW = "https://raw.githubusercontent.com/" + SYNC_REPO + "/" + SYNC_BRANCH + "/edits.json";
+  var SYNC_API = "https://api.github.com/repos/" + SYNC_REPO + "/contents/edits.json";
+  var syncToken = "", syncPending = null, syncing = false;
+  try { syncToken = localStorage.getItem(SYNC_TOKEN_KEY) || ""; } catch(e){}
+  var syncBtn = document.getElementById("syncBtn");
+
+  function setSyncUI(cls, text, title){
+    if (!syncBtn) return;
+    syncBtn.className = "tbtn" + (cls ? " " + cls : "");
+    syncBtn.textContent = text;
+    if (title) syncBtn.title = title;
+  }
+  function syncStateText(){
+    setSyncUI(syncToken ? "sync-ok" : "", syncToken ? "☁️ 已连接" : "☁️ 同步设置",
+      syncToken ? "点击：上传本机修改（取消则只下载云端）" : "首次点一下填入 GitHub Token，之后自动双向同步");
+  }
+  function b64encode(s){ return btoa(unescape(encodeURIComponent(s))); }
+  function b64decode(s){
+    try { return decodeURIComponent(escape(atob(String(s || "").replace(/\s/g, "")))); } catch(e){ return ""; }
+  }
+  function stampEdits(){
+    var now = Date.now();
+    Object.keys(edits).forEach(function(k){
+      if (!edits[k] || typeof edits[k] !== "object") return;
+      if (!edits[k]._ts) edits[k]._ts = now;
+    });
+  }
+  /* 按标题键逐条合并；fromRemote=true 时不触发回传，避免拉取→上传的死循环 */
+  function mergeEdits(incoming, fromRemote){
+    var changed = false;
+    Object.keys(incoming || {}).forEach(function(k){
+      var r = incoming[k];
+      if (!r || typeof r !== "object") return;
+      var l = edits[k];
+      var rt = Number(r._ts || 0), lt = Number(l && l._ts || 0);
+      if (!l || rt > lt){ edits[k] = r; changed = true; }
+    });
+    if (changed){
+      if (fromRemote) syncing = true;
+      saveEdits();
+      if (fromRemote) syncing = false;
+      applyEditsToViews();
+    }
+    return changed;
+  }
+  function fetchRemote(){
+    return fetch(SYNC_RAW + "?t=" + Date.now(), { cache:"no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(d){ return d && d.edits ? d : null; })
+      .catch(function(){ return null; });
+  }
+  function pullNow(manual){
+    /* 正在改字时不要重绘，免得把光标和未收完的内容冲掉 */
+    if (document.querySelector('#list [contenteditable="true"]')) return Promise.resolve(false);
+    return fetchRemote().then(function(remote){
+      if (!remote){
+        if (manual){ setSyncUI("sync-err", "☁️ 拉取失败", "云端暂时读不到，网络恢复后刷新再试"); setTimeout(syncStateText, 2500); }
+        return false;
+      }
+      var changed = mergeEdits(remote.edits, true);
+      if (changed){ render(); flashSaved("☁️ 已同步云端修改"); }
+      else if (manual) flashSaved("☁️ 已是最新");
+      if (manual){ setSyncUI("sync-ok", "☁️ 已检查", "云端与本机已对齐"); setTimeout(syncStateText, 1600); }
+      return changed;
+    });
+  }
+  function schedulePush(){
+    if (!syncToken || syncing) return;
+    clearTimeout(syncPending);
+    syncPending = setTimeout(pushNow, 1800);
+  }
+  function pushNow(){
+    if (!syncToken){ setSyncUI("", "☁️ 需设置", "点按钮填一次 GitHub Token"); return Promise.resolve(false); }
+    clearTimeout(syncPending);
+    syncing = true;
+    stampEdits();
+    var mine = JSON.parse(JSON.stringify(edits));
+    return fetch(SYNC_API + "?ref=" + SYNC_BRANCH + "&t=" + Date.now(), {
+      headers: { Authorization:"token " + syncToken, Accept:"application/vnd.github+json" }
+    }).then(function(r){ return r.ok ? r.json() : null; }).then(function(cur){
+      var remote = null;
+      if (cur && cur.content) {
+        var txt = b64decode(cur.content);
+        try { remote = JSON.parse(txt); } catch(e){}
+      }
+      /* 先合入别人刚改的内容，再整体写回，避免互相覆盖 */
+      if (remote && remote.edits) mergeEdits(remote.edits, true);
+      Object.keys(mine).forEach(function(k){
+        var a = mine[k], b = edits[k];
+        if (!b || Number(a._ts || 0) > Number(b._ts || 0)) edits[k] = a;
+      });
+      stampEdits();
+      var payload = {
+        v: 1,
+        updatedAt: new Date().toISOString(),
+        device: (navigator.userAgent.indexOf("Mobile") >= 0 ? "mobile" : "desktop"),
+        edits: edits
+      };
+      var body = {
+        message: "sync edits from " + payload.device,
+        content: b64encode(JSON.stringify(payload, null, 2)),
+        branch: SYNC_BRANCH
+      };
+      if (cur && cur.sha) body.sha = cur.sha;
+      return fetch(SYNC_API, {
+        method: "PUT",
+        headers: { Authorization:"token " + syncToken, Accept:"application/vnd.github+json", "Content-Type":"application/json" },
+        body: JSON.stringify(body)
+      });
+    }).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      setSyncUI("sync-ok", "☁️ 已上传", "修改已上云端，另一台设备刷新即可看到");
+      setTimeout(syncStateText, 2000);
+      return true;
+    }).catch(function(e){
+      setSyncUI("sync-err", "☁️ 上传失败", "Token 无效/过期或网络异常，点按钮重新设置");
+      return false;
+    }).then(function(v){ syncing = false; return v; });
+  }
+  function initSync(){
+    syncStateText();
+    syncReady = true;
+    pullNow(false);
+    /* 页面一直开着时也能自动跟上另一台设备的改动 */
+    setInterval(function(){ if (!document.hidden) pullNow(false); }, 30000);
+  }
+  if (syncBtn){
+    syncBtn.onclick = function(){
+      if (!syncToken){
+        var t = prompt("一次配置：填入 GitHub Personal Access Token（需 workbench 仓库读写权限）。\n\n电脑端可从 publish-ghpages.py 里复制；手机端填同一个即可。Token 只存在本机浏览器，不会写进网页文件。");
+        if (!t || !t.trim()) return;
+        syncToken = t.trim();
+        try { localStorage.setItem(SYNC_TOKEN_KEY, syncToken); } catch(e){}
+        syncStateText();
+        pushNow();
+        return;
+      }
+      if (confirm("把本机修改上传到云端？\n\n确定 = 上传；取消 = 只下载云端最新修改")) pushNow(); else pullNow(true);
+    };
+  }
 
   function distinct(arr, key){
     var s = {}, n = 0;
@@ -1000,6 +1173,7 @@ code{
         state.editKey = null;
         setCardEditable(cardEl, false);
         refreshEditUI();
+        pushNow();   // 点「✅ 完成」立即上传，另一台设备刷新即可看到
       } else {
         /* 先收起上一道正在编辑的题 */
         if (state.editKey){
@@ -1133,6 +1307,7 @@ code{
       if (pc){ harvest(pc); setCardEditable(pc, false); }
       state.editKey = null;
     }
+    if (state.edit || state.editKey) pushNow();   // 退出编辑：马上同步
 
     state.edit = !state.edit;
     document.body.classList.toggle("editing", state.edit);
@@ -1191,7 +1366,7 @@ code{
       return;
     }
     try {
-      var needVer = "38";
+      var needVer = "39";
       var healKey = "wb_healed_" + needVer;
       var resOk = (window.__RES || []).some(function(x){ return x.title === "向量检索的查询效率优化"; });
       var pjOk = (window.__PJ || []).some(function(x){ return x.title === "请介绍一下你的 RAG 项目"; });
@@ -1213,6 +1388,7 @@ code{
 
   render();
   refreshEditUI();
+  initSync();   // 打开页面先拉取云端最新修改
   applyMode((/openall/.test(location.search) && !/mode=/.test(location.search)) ? "read" : savedMode, true);
 
   if (/openall/.test(location.search)) {
